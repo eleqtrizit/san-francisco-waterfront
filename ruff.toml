@@ -1,0 +1,5 @@
+# Python import scripts in scripts/. Run via `just lint-py` (uvx ruff).
+line-length = 120
+extend-exclude = ["node_modules"]
+[lint]
+select = ["E9", "F"]
