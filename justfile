@@ -3,6 +3,10 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 host := "localhost"
 port := "5173"
 
+# `serve` listens on all interfaces so other devices on the LAN can reach it
+serve_host := "0.0.0.0"
+serve_port := "5566"
+
 default:
     @just --list
 
@@ -18,9 +22,9 @@ dev: _deps
 build: _deps
     npm run build
 
-# Build, then serve dist/ the way a static host would
+# Build, then serve dist/ over the LAN on port 5566
 serve: build
-    npm run preview -- --host {{host}} --port 4173 --strictPort
+    npm run preview -- --host {{serve_host}} --port {{serve_port}} --strictPort
 
 # Prettier --write on opted-in files only (see .prettierignore; mirrored files are excluded)
 format: _deps

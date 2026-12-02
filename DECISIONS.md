@@ -22,3 +22,8 @@ Newest last. Keep this file current (see AGENTS.md). Format: date, decision, why
 - Basis: the upstream author posted the repo publicly on Reddit, and the user is assuming that means free use.
 - Caveat: this is an assumption, not a license. The README says "This public repository does not add a separate open-source license" for the original code and artwork (© 2026 Tom Bunting), and there is no LICENSE file. Legally that means all rights reserved. Third-party data (OSM ODbL, Mapzen terrain, Fraunces and Helvetiker fonts) keeps its own terms, see `THIRD-PARTY-NOTICES.md`.
 - Consequences: keep the README attribution and `THIRD-PARTY-NOTICES.md` intact. Do not add a LICENSE file or claim authorship of the original work. If the author states terms or objects, revisit this entry (ask for explicit permission, or take the fork private).
+
+## 2026-12-01 `just serve` listens on the LAN, port 5566
+- `just serve` builds, then runs `vite preview` on `0.0.0.0:5566` (`--strictPort`). Reachable from other devices at `http://<machine-ip>:5566/`.
+- `just dev` is unchanged (`localhost:5173`); the poster tooling expects that.
+- Consequence: the preview server has no auth and is exposed to the local network while it runs.
