@@ -5,7 +5,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;position:fixed;in
 .world-scene{touch-action:none;-webkit-touch-callout:none;user-select:none}
 
 /* Attribution stays, as a small line over the scene. */
-.standalone-credit{position:fixed;z-index:8;left:max(8px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 28px);
+.standalone-credit{position:fixed;z-index:8;left:max(8px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 66px);
   max-width:calc(100% - 220px);padding:3px 7px;font-size:10px;line-height:1.4;border-radius:3px;opacity:.78;background:#e3e9dfcc}
 @media(prefers-color-scheme:dark){.standalone-credit{background:#21323acc}}
 .standalone-credit:hover,.standalone-credit:focus-within{opacity:1}
@@ -34,4 +34,6 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;position:fixed;in
 
 /* Frame-rate readout, top centre. */
 .fps-counter{position:fixed;z-index:9;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));padding:3px 9px;border-radius:3px;
-  font:600 11px/1.4 Menlo,"SFMono-Regular",Consolas,monospace;color:#e8f0e0;background:#0d1a1fcc;pointer-events:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+  font:600 11px/1.4 Menlo,"SFMono-Regular",Consolas,monospace;color:#e8f0e0;background:#0d1a1fcc;pointer-events:none;font-variant-numeric:tabular-nums}
+.fps-gpu{font-weight:400;font-size:10px;opacity:.8;max-width:min(60vw,340px);white-space:normal;word-break:break-word}
+.fps-gpu[data-software=true]{color:#ffb4a0;opacity:1;font-weight:600}
