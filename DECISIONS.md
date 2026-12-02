@@ -47,3 +47,6 @@ Newest last. Keep this file current (see AGENTS.md). Format: date, decision, why
 
 ## 2026-12-01 FPS counter also shows the GPU
 - `FpsCounter` reads `WEBGL_debug_renderer_info` from a throwaway canvas (context released immediately) and shows the renderer name under the fps line; SwiftShader/llvmpipe/software names are flagged "CPU (software)". Browsers may mask the string (Safari reports "Apple GPU"; Firefox can be generic).
+
+## 2026-12-01 Delete feature branches after merging
+- Standing instruction from the user: once a branch is merged to `main` and pushed, delete it locally and on `origin` without asking. Use `git branch -d`. Merges so far were `--no-ff` merge commits.

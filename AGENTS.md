@@ -5,6 +5,9 @@ Interactive 3D San Francisco Embarcadero scene (Three.js + React 19 + Vite 8, Ty
 ## Read this first: keep DECISIONS.md current
 `DECISIONS.md` records why this fork is the way it is. **Whenever you make or change a decision** (dependency, tooling, removed/disabled code, architecture, conventions, anything a future agent would otherwise have to rediscover), add or update an entry in the same commit. If a decision here becomes outdated, edit or supersede the entry; do not leave stale ones. Read it before changing tooling, data pipelines or the mirror setup.
 
+## Branch hygiene
+After merging a feature branch to `main` and pushing, **always delete it locally and on `origin`** (`git branch -d <b>` then `git push origin --delete <b>`). Never push to `upstream`. Use `git branch -d` (not `-D`) so unmerged work is never lost.
+
 ## Read this next: managed mirror (now a fork)
 This is a personal fork (`origin`); the original is remote `upstream` (TomBunting1243). Treat the mirror notes below as history of upstream's process: the fork is not synced automatically.
 This repo is auto-exported from a private source project (see `CITY-SOURCE.json`: source commit + per-file hashes). Commits are named `Update waterfront city from <hash>`. The sync stops if a managed file was changed here, so **prefer small, deliberate edits and tell the user** that upstream must receive the same change. Never hand-edit `CITY-SOURCE.json`. `package.json`, `package-lock.json` and `.gitignore` are managed too; lint/format deps were added locally and must be mirrored upstream. Do not run a repo-wide formatter: it would touch hundreds of hashed files.
