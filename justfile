@@ -57,3 +57,7 @@ poster *args: _deps
 
 _deps:
     @test -d node_modules || npm ci
+
+# Load-performance probe (6x CPU throttle, software GL). Needs `just serve` running. See PERF-LOG.md
+perf *args: _deps
+    node scripts/perf.mjs {{args}}
