@@ -21,10 +21,11 @@ dev: _deps
 # Production build into dist/
 build: _deps
     npm run build
+    node scripts/compress-dist.mjs dist
 
-# Build, then serve dist/ over the LAN on port 5566
+# Build, then serve dist/ (brotli, Range) over the LAN on port 5566
 serve: build
-    npm run preview -- --host {{serve_host}} --port {{serve_port}} --strictPort
+    node scripts/serve.mjs --host {{serve_host}} --port {{serve_port}} --dir dist
 
 # Prettier --write on opted-in files only (see .prettierignore; mirrored files are excluded)
 format: _deps
@@ -57,3 +58,7 @@ poster *args: _deps
 
 _deps:
     @test -d node_modules || npm ci
+
+# Load-performance probe (6x CPU throttle, software GL). Needs `just serve` running. See PERF-LOG.md
+perf *args: _deps
+    node scripts/perf.mjs {{args}}

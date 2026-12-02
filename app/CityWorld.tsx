@@ -5,6 +5,7 @@ import {harborConditionsAt,refreshHarborTide} from './harbor-conditions';
 import { harborWash, directSunVisibility, harborSunDirection, pacificLighting } from './lighting';
 import { cityDate,cityWeather,type CityConditions } from './city-conditions';
 import { harborChristmasSnow,readWaterfrontWeather,type WaterfrontWeather } from './waterfront-weather';
+import {markFirstFrame} from './after-first-frame';
 import WaterfrontLoading from './WaterfrontLoading';
 import WaterfrontPoster from './WaterfrontPoster';
 import {arrivalProgress,beginClockArrival,finishClockArrival} from './clock-arrival';
@@ -1002,7 +1003,7 @@ export default function CityWorld({ onVisit, variant='harbor', passerbyLines=[],
           if(print)print.render(scene,camera,magnification,!!driver,quality,target,ambient.groundColor);
           else renderer.render(scene,camera);
           if(neighborhoods&&neighborhoodsReady&&!mode)firstSurveyDrawn=true;
-          renderedFrames++;cinematic?.drawn(shotTime,(!!neighborhoods&&neighborhoodsReady)||surveyUnavailable);if(!presented){presented=true;setStatus('ready');if(!streetView)loadNeighborhoods();}const triangles=String(renderer.info.render.triangles);if(host.dataset.triangles!==triangles)host.dataset.triangles=triangles;}lastVisual=visual;
+          renderedFrames++;cinematic?.drawn(shotTime,(!!neighborhoods&&neighborhoodsReady)||surveyUnavailable);if(!presented){presented=true;markFirstFrame();setStatus('ready');if(!streetView)loadNeighborhoods();}const triangles=String(renderer.info.render.triangles);if(host.dataset.triangles!==triangles)host.dataset.triangles=triangles;}lastVisual=visual;
         // A fence confirms the GPU finished the first cab image without blocking input.
         if(mode&&presentedRide!==mode){
           rideFence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);

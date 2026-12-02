@@ -1,3 +1,4 @@
+import {afterFirstFrame} from './after-first-frame.ts';
 import * as THREE from 'three';
 import type {ApproachMesh} from './approach-road.ts';
 
@@ -56,10 +57,12 @@ export function renderBillboardEdition(id:string,w:number,h:number,group:THREE.G
 let printAtlas:THREE.Texture|undefined;
 export function billboardPrintMaterial(){
   if(!printAtlas&&typeof document!=='undefined'){
-    printAtlas=new THREE.TextureLoader().load('/billboard-editions.webp',()=>{
+    const atlas=printAtlas=new THREE.Texture();
+    atlas.colorSpace=THREE.SRGBColorSpace;atlas.anisotropy=4;
+    afterFirstFrame(()=>new THREE.TextureLoader().load('/billboard-editions.webp',loaded=>{
+      atlas.image=loaded.image;atlas.needsUpdate=true;
       window.dispatchEvent(new Event('waterfront-print-loaded'));
-    });
-    printAtlas.colorSpace=THREE.SRGBColorSpace;printAtlas.anisotropy=4;
+    }));
   }
   return new THREE.MeshStandardMaterial({map:printAtlas??null,emissiveMap:printAtlas??null,emissive:'#555451',emissiveIntensity:.37,roughness:.82,vertexColors:true});
 }
