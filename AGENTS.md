@@ -2,7 +2,11 @@
 
 Interactive 3D San Francisco Embarcadero scene (Three.js + React 19 + Vite 8, TypeScript). Static site, no backend. Node >= 22.18.
 
-## Read this first: managed mirror
+## Read this first: keep DECISIONS.md current
+`DECISIONS.md` records why this fork is the way it is. **Whenever you make or change a decision** (dependency, tooling, removed/disabled code, architecture, conventions, anything a future agent would otherwise have to rediscover), add or update an entry in the same commit. If a decision here becomes outdated, edit or supersede the entry; do not leave stale ones. Read it before changing tooling, data pipelines or the mirror setup.
+
+## Read this next: managed mirror (now a fork)
+This is a personal fork (`origin`); the original is remote `upstream` (TomBunting1243). Treat the mirror notes below as history of upstream's process: the fork is not synced automatically.
 This repo is auto-exported from a private source project (see `CITY-SOURCE.json`: source commit + per-file hashes). Commits are named `Update waterfront city from <hash>`. The sync stops if a managed file was changed here, so **prefer small, deliberate edits and tell the user** that upstream must receive the same change. Never hand-edit `CITY-SOURCE.json`. `package.json`, `package-lock.json` and `.gitignore` are managed too; lint/format deps were added locally and must be mirrored upstream. Do not run a repo-wide formatter: it would touch hundreds of hashed files.
 
 ## Commands (`just` wraps npm; run `just` to list)
@@ -12,7 +16,7 @@ This repo is auto-exported from a private source project (see `CITY-SOURCE.json`
 | dev server (:5173) | `just dev` | `npm run dev` |
 | build to `dist/` | `just build` | `npm run build` |
 | serve built output (:4173) | `just serve` | `npm run preview` |
-| lint (ESLint + tsc) | `just lint` (`just lint-fix`, `just lint-py` for ruff on scripts/) | `npm run lint`, `npm run typecheck` |
+| lint (ESLint + tsc) | `just lint` (`just lint-fix`) | `npm run lint`, `npm run typecheck` |
 | tests | `just test` | `npm test` |
 | full check (lint, format-check, test, build) | `just check` | `npm run check && npm run build` |
 | format (Prettier, opted-in files only) | `just format`, `just format-check` | `npm run format` |
@@ -24,7 +28,6 @@ Tests are `node --experimental-strip-types --test tests/*.test.mjs`; run one wit
 - `eslint.config.js` (flat config): typescript-eslint, react-hooks, plus the local plugin in `eslint-rules/` (`local/*`). To add a rule: new file in `eslint-rules/`, register in `eslint-rules/index.js`, enable in `eslint.config.js`, add a `tests/lint-<rule>.test.mjs` using `RuleTester` (see `no-math-random`).
 - A few pre-existing findings in mirrored files are downgraded to `warn`; don't fix them here, fix upstream.
 - `.prettierignore` excludes everything by default (mirrored files). Opt new, unmanaged files in with `!path` lines.
-- `ruff.toml` covers Python in `scripts/` (E9/F only); `just lint-py` has 3 pre-existing findings.
 
 ## Entry points
 - `index.html`: static shell with poster/loading markup; loads `src/arrival.ts`. A Vite plugin in `vite.config.ts` inlines `src/opening-head.ts` at the `<!-- waterfront-opening-head -->` marker.
@@ -37,7 +40,7 @@ Tests are `node --experimental-strip-types --test tests/*.test.mjs`; run one wit
 - `app/` (~340 flat files, no subfolders): one module per building or feature, named by street address (`333-market.ts`) or feature (`ferry-*.ts`, `bridge-*.ts`, `*-lighting.ts`, `camera.ts`, `motion.ts`, `sky.ts`, `lighting.ts`, `city-conditions.ts`). Add new features as a new file here and wire it through `landscape.ts` or `CityWorld.tsx`.
 - `src/`: page shell, React controls, `conditions.ts` (saved time/weather, localStorage), CSS (`city.css`, `standalone.css`, `cinematic.css`).
 - `public/data/*.json`: baked geometry/survey data loaded at runtime (OSM, DataSF, terrain). Generated; don't hand-edit.
-- `scripts/`: `import-*.py` (Python + shapely; regenerate one `public/data` file each, inputs are cached extracts not in the repo), `pack-*.ts` (Vite plugins imported by `vite.config.ts`), `render-city-poster.mjs` (Chrome capture + `--check-interactions --check-fog`), `verify-waterfront.mjs`, `catalog-city-references.mjs`.
+- `scripts/disabled-imports/`: former data importers (Python/shapely and two `.mjs`); disabled, unmaintained, not linted, paths broken. Do not run or fix them unless asked; see DECISIONS.md. `scripts/` proper: `pack-*.ts` (Vite plugins imported by `vite.config.ts`), `render-city-poster.mjs` (Chrome capture + `--check-interactions --check-fog`), `verify-waterfront.mjs`, `catalog-city-references.mjs`. `public/data/*.json` is now the source of truth and is edited or replaced directly.
 - `tests/*.test.mjs`: roughly one per `app/` module (same base name), plus cross-cutting geometry, lighting, camera and animation tests. Tests import `.ts` from `app/` directly via Node type stripping, so keep those modules free of Vite-only imports where a test covers them.
 - `public/*.webp`, `public/openings/`: rendered posters and opening films; `public/openings/index.html` is a standalone viewer.
 - `references/`: research catalog, source audit, `SURVEY-ASSETS.csv`. Update when adding modeled places or data sources.

@@ -53,7 +53,3 @@ poster *args: _deps
 
 _deps:
     @test -d node_modules || npm ci
-
-# Ruff on the Python import scripts (via uvx, no install needed)
-lint-py:
-    uvx ruff check scripts

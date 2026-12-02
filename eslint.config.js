@@ -5,7 +5,7 @@ import tseslint from 'typescript-eslint';
 import local from './eslint-rules/index.js';
 
 export default tseslint.config(
-  {ignores: ['dist/', 'node_modules/', 'public/']},
+  {ignores: ['dist/', 'node_modules/', 'public/', 'scripts/disabled-imports/']},
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],
