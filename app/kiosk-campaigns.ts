@@ -1,3 +1,4 @@
+import {afterFirstFrame} from './after-first-frame.ts';
 import * as THREE from 'three';
 import type {ApproachMesh} from './approach-road.ts';
 
@@ -22,8 +23,12 @@ export function renderKioskCampaign(id:string,w:number,h:number,group:THREE.Grou
 let atlas:THREE.Texture|undefined;
 export function kioskCampaignMaterial(){
   if(!atlas&&typeof document!=='undefined'){
-    atlas=new THREE.TextureLoader().load('/kiosk-campaigns.webp',()=>window.dispatchEvent(new Event('waterfront-print-loaded')));
-    atlas.colorSpace=THREE.SRGBColorSpace;atlas.anisotropy=4;
+    const tex=atlas=new THREE.Texture();
+    tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+    afterFirstFrame(()=>new THREE.TextureLoader().load('/kiosk-campaigns.webp',loaded=>{
+      tex.image=loaded.image;tex.needsUpdate=true;
+      window.dispatchEvent(new Event('waterfront-print-loaded'));
+    }));
   }
   return new THREE.MeshStandardMaterial({map:atlas??null,emissiveMap:atlas??null,emissive:'#555451',emissiveIntensity:.37,roughness:.82,vertexColors:true});
 }

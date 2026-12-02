@@ -15,7 +15,8 @@ This repo is auto-exported from a private source project (see `CITY-SOURCE.json`
 | install | `just install` | `npm ci` |
 | dev server (:5173) | `just dev` | `npm run dev` |
 | build to `dist/` | `just build` | `npm run build` |
-| serve built output on the LAN (0.0.0.0:5566) | `just serve` | `npm run preview` |
+| serve built output on the LAN (0.0.0.0:5566; brotli static server) | `just serve` | `node scripts/serve.mjs` |
+| load-perf probe (6x CPU throttle; log results in PERF-LOG.md) | `just perf` (`--phone`, `--profile`) | `node scripts/perf.mjs` |
 | lint (ESLint + tsc) | `just lint` (`just lint-fix`) | `npm run lint`, `npm run typecheck` |
 | tests | `just test` | `npm test` |
 | full check (lint, format-check, test, build) | `just check` | `npm run check && npm run build` |

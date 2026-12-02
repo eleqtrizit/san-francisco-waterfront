@@ -8,6 +8,7 @@ import {homedir} from 'node:os';
 import {join} from 'node:path';
 
 const arg=(n,d)=>{const i=process.argv.indexOf('--'+n);return i<0?d:(process.argv[i+1]?.startsWith('--')||i+1>=process.argv.length?true:process.argv[i+1]);};
+const profile=process.argv.includes('--profile');
 const url=arg('url','http://localhost:5566/'),runs=+arg('runs',3),cpu=+arg('cpu',6),phone=process.argv.includes('--phone'),port=+arg('port',9334);
 function findChrome(){
   if(process.env.CHROME_PATH)return process.env.CHROME_PATH;
@@ -38,6 +39,7 @@ async function once(){
     if(phone)await cmd('Emulation.setTouchEmulationEnabled',{enabled:true});
     await cmd('Emulation.setCPUThrottlingRate',{rate:cpu});
     await cmd('Page.addScriptToEvaluateOnNewDocument',{source:`window.__long=[];try{new PerformanceObserver(l=>{for(const e of l.getEntries())__long.push(e.duration)}).observe({type:'longtask',buffered:true})}catch{}`});
+    if(profile){await cmd('Profiler.enable');await cmd('Profiler.setSamplingInterval',{interval:2000});await cmd('Profiler.start');}
     const t0=Date.now();
     await cmd('Page.navigate',{url:url+(phone&&!url.includes('?')?'?touch':'')});
     let ready=-1;
@@ -48,6 +50,11 @@ async function once(){
     await sleep(1500);
     let bytes=0,count=0;
     for(const e of events)if(e.method==='Network.loadingFinished'){bytes+=e.params.encodedDataLength;count++;}
+    if(profile){
+      const prof=(await cmd('Profiler.stop')).profile,nodes=new Map(prof.nodes.map(n=>[n.id,n])),self=new Map();
+      prof.samples.forEach((nid,i)=>{const f=nodes.get(nid).callFrame,k=`${f.functionName||'(anon)'} ${f.url.split('/').pop()}:${f.lineNumber}`;self.set(k,(self.get(k)||0)+prof.timeDeltas[i]/1000);});
+      console.log('self ms (top 15):',JSON.stringify([...self].sort((a,b)=>b[1]-a[1]).slice(0,15).map(([k,v])=>[k,Math.round(v)]),null,1));
+    }
     const m=Object.fromEntries((await cmd('Performance.getMetrics')).metrics.map(x=>[x.name,x.value]));
     const long=JSON.parse(await ev('JSON.stringify(__long)'));
     const tri=await ev(`document.querySelector('.world-scene')?.dataset.triangles`);

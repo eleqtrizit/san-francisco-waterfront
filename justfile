@@ -21,10 +21,11 @@ dev: _deps
 # Production build into dist/
 build: _deps
     npm run build
+    node scripts/compress-dist.mjs dist
 
-# Build, then serve dist/ over the LAN on port 5566
+# Build, then serve dist/ (brotli, Range) over the LAN on port 5566
 serve: build
-    npm run preview -- --host {{serve_host}} --port {{serve_port}} --strictPort
+    node scripts/serve.mjs --host {{serve_host}} --port {{serve_port}} --dir dist
 
 # Prettier --write on opted-in files only (see .prettierignore; mirrored files are excluded)
 format: _deps

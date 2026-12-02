@@ -34,3 +34,9 @@ Newest last. Keep this file current (see AGENTS.md). Format: date, decision, why
 - `src/GameControls.tsx` adds phone controls: a virtual stick (WASD, 8-way), hold buttons for turn (Q/E), tap buttons for ferry (F) and talk (Enter), and a Fullscreen API button (hidden where unsupported, e.g. iPhone Safari; use Add to Home Screen there). Zoom, reset and pause remain in the existing bottom-right toolbar. They show on `(hover:none) and (pointer:coarse)` or with `?touch` in the URL. Hidden controls during rides (drag to look instead).
 - Design choice: the controls dispatch synthetic key events at `.world-scene`, so `app/CityWorld.tsx` is unchanged. If the keyboard handling there changes, update `GameControls.tsx` to match.
 - Verified headless Chrome with touch emulation: stick drag emits `w`/`d` keydown and keyup on release; world height equals viewport height. Not tested on a physical phone.
+
+## 2026-12-01 Performance work, measured under 6x CPU throttle
+- Harness: `just perf` / `scripts/perf.mjs`; results and rejected ideas in `PERF-LOG.md`. Add every perf change there with before/after numbers.
+- `just build` now also writes brotli `.br` files (`scripts/compress-dist.mjs`); `just serve` runs `scripts/serve.mjs` (brotli, immutable cache for `/assets/`, Range for video) instead of `vite preview`.
+- Atlas textures load after the first frame (`app/after-first-frame.ts`). `renderer.compileAsync` before first draw was tried and rejected (no parallel compile on SwiftShader; slower).
+- Limitation: software GL means frame rate and GPU costs are not measured; only load cost is.
