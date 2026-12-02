@@ -1,0 +1,11 @@
+# Managed mirror: files listed in CITY-SOURCE.json must not be reformatted
+# here (the sync aborts on local changes). Add only unmanaged files below
+# the "!" lines to opt them in.
+*
+!*/
+!.prettierignore
+!eslint.config.js
+!eslint-rules/
+!eslint-rules/**
+!tests/
+!tests/lint-*.test.mjs

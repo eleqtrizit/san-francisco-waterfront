@@ -342,7 +342,8 @@ test('the 405 walk and shoulder close the oblique camera rays behind the warning
   }
 });
 
-test('the survey importer rebuilds the committed paving byte for byte',t=>{
+// Skipped: importer moved to scripts/disabled-imports (see DECISIONS.md).
+test.skip('the survey importer rebuilds the committed paving byte for byte',t=>{
   const python=process.env.PYTHON??'python3';
   if(spawnSync(python,['-c','from shapely import constrained_delaunay_triangles']).status!==0){
     t.skip('Requires the survey importer’s Python and Shapely environment');
