@@ -38,7 +38,7 @@ Tests are `node --experimental-strip-types --test tests/*.test.mjs`; run one wit
 
 ## Layout
 - `app/` (~340 flat files, no subfolders): one module per building or feature, named by street address (`333-market.ts`) or feature (`ferry-*.ts`, `bridge-*.ts`, `*-lighting.ts`, `camera.ts`, `motion.ts`, `sky.ts`, `lighting.ts`, `city-conditions.ts`). Add new features as a new file here and wire it through `landscape.ts` or `CityWorld.tsx`.
-- `src/`: page shell, React controls, `conditions.ts` (saved time/weather, localStorage), CSS (`city.css`, `standalone.css`, `cinematic.css`).
+- `src/`: page shell, React controls, `GameControls.tsx` (phone stick/buttons; dispatches synthetic key events, add `?touch` to the URL to show it on desktop), `game.css` (full-screen, no-scroll shell), `conditions.ts` (saved time/weather, localStorage), CSS (`city.css`, `standalone.css`, `cinematic.css`).
 - `public/data/*.json`: baked geometry/survey data loaded at runtime (OSM, DataSF, terrain). Generated; don't hand-edit.
 - `scripts/disabled-imports/`: former data importers (Python/shapely and two `.mjs`); disabled, unmaintained, not linted, paths broken. Do not run or fix them unless asked; see DECISIONS.md. `scripts/` proper: `pack-*.ts` (Vite plugins imported by `vite.config.ts`), `render-city-poster.mjs` (Chrome capture + `--check-interactions --check-fog`), `verify-waterfront.mjs`, `catalog-city-references.mjs`. `public/data/*.json` is now the source of truth and is edited or replaced directly.
 - `tests/*.test.mjs`: roughly one per `app/` module (same base name), plus cross-cutting geometry, lighting, camera and animation tests. Tests import `.ts` from `app/` directly via Node type stripping, so keep those modules free of Vite-only imports where a test covers them.
