@@ -40,3 +40,7 @@ Newest last. Keep this file current (see AGENTS.md). Format: date, decision, why
 - `just build` now also writes brotli `.br` files (`scripts/compress-dist.mjs`); `just serve` runs `scripts/serve.mjs` (brotli, immutable cache for `/assets/`, Range for video) instead of `vite preview`.
 - Atlas textures load after the first frame (`app/after-first-frame.ts`). `renderer.compileAsync` before first draw was tried and rejected (no parallel compile on SwiftShader; slower).
 - Limitation: software GL means frame rate and GPU costs are not measured; only load cost is.
+
+## 2026-12-01 FPS counter on by default; worker/build-time baking not pursued
+- `src/FpsCounter.tsx` shows fps, quality tier and triangle count at top-left (`?fps=0` hides it). Reads `.world-scene` dataset values published by `CityWorld`; no changes to the renderer.
+- Moving `bakeRigidChunk` to a worker or build time was investigated and rejected (per-vertex JS callbacks, ~10-15% ceiling, high risk); see PERF-LOG.md step 4. The credible next step is lazy, distance-ordered construction of the city.

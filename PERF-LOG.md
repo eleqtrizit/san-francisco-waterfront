@@ -50,3 +50,28 @@ Self time during load: `bakeRigidChunk` 1.6 s, `packedBounds` 0.6 s, `Float32Buf
 1. Move geometry baking (`bakeRigidChunk`, ~3-4 s of the throttled load) into a Web Worker or precompute baked buffers at build time and fetch them as binary.
 2. Retry `compileAsync` on real hardware after deduping programs.
 3. Measure GPU-side items on a physical phone.
+
+## 4. Geometry baking in a worker / at build time: investigated, NOT implemented
+Per-stage wall time of the city build at 6x throttle (temporary instrumentation of the `landscapeStages` loop in `CityWorld.tsx`, desktop, ms since stage loop start):
+
+| stage | what | ms |
+|---|---|---|
+| 1 | setup | 1640 |
+| 2 | every building, gardens, Embarcadero Center, ferry, bridge (mesh construction) | 5700 |
+| 3 | bridge/ground/streets | 1520 |
+| 4 | | 1010 |
+| 5 | `bakeBlockGroups` / `bakeRigidChunk` (merge meshes into chunks) | 4160 |
+| 6 | relief, remaining survey data | 2090 |
+| total | until the world is added to the scene | 16130 |
+Total ready time 19.7 s, so ~3.5 s more is first-frame work (shader links, upload, first render).
+
+Why a worker / build-time bake is not worth it now:
+- Baking (stage 5) is ~4.2 s but only ~2.2 s of that is the hot loops (`bakeRigidChunk` 1.6 s, `packedBounds` 0.6 s). The rest is allocating buffers/objects, which a worker would not remove.
+- `bakeRigidChunk` calls per-vertex JavaScript callbacks stored on the meshes (`userData.uplight`, `userData.authoredWindowSpill`; 18 uses). Functions cannot be sent to a worker, so those chunks could not move without redesigning how lighting is described.
+- Stage 2 (5.7 s, the biggest) builds the *source* meshes, which must exist on the main thread before baking anyway. A worker only helps if the whole generation moves, and that code reads many modules and fonts.
+- Ceiling: ~10-15% of load for a high-risk refactor of the core scene, with no GPU available here to verify the picture is unchanged.
+
+What would actually help (not done): build far buildings and survey stages lazily by distance from the opening view, so the first frame needs only a fraction of stage 2 and 5. That is a scene-semantics change needing visual verification on real hardware.
+
+## 5. On-screen FPS counter (feature, not a speedup)
+`src/FpsCounter.tsx`: top-left readout `N fps · Q<quality> · X.XXM tris`, fed by values `CityWorld` already publishes on the scene element (`data-fps`, `data-quality`, `data-triangles`). `?fps=0` hides it. The scene idles at 30 fps by design when nothing moves, so a stationary view reading 30 is expected. Checked live in headless Chrome: values update each second, and with software GL the adaptive quality monitor visibly steps Q2 -> Q1 -> Q0 within ~25 s.
